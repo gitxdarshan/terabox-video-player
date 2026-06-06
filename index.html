@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terabox Video Player & Downloader</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🌪 Terabox Video Player & Downloader</h1>
+            <p>Enter a Terabox URL to stream or download videos</p>
+        </header>
+
+        <div class="input-section">
+            <input 
+                type="text" 
+                id="teraboxUrl" 
+                placeholder="Enter Terabox URL (e.g., https://teraboxshare.com/s/...)"
+                autocomplete="off"
+            >
+            <button id="fetchBtn" onclick="fetchVideo()">
+                <span class="btn-text">Fetch Video</span>
+                <span class="loader"></span>
+            </button>
+        </div>
+
+        <div id="errorMessage" class="error-message"></div>
+
+        <div id="videoSection" class="video-section hidden">
+            <div class="video-info">
+                <div class="thumbnail-container">
+                    <img id="thumbnail" src="" alt="Video thumbnail">
+                </div>
+                <div class="info-details">
+                    <h2 id="fileName">File Name</h2>
+                    <p class="file-size">Size: <span id="fileSize">0 MB</span></p>
+                    <p class="share-url">Share: <a id="shareUrl" href="" target="_blank">View Original</a></p>
+                </div>
+            </div>
+
+            <div class="video-controls-header">
+                <div class="quality-selector">
+                    <label for="qualitySelect">Quality:</label>
+                    <select id="qualitySelect">
+                        <option value="-1">Auto</option>
+                        <option value="1080" selected>1080p</option>
+                        <option value="720">720p</option>
+                        <option value="480">480p</option>
+                        <option value="360">360p</option>
+                    </select>
+                </div>
+                <div class="current-quality">
+                    Current: <span id="currentQuality">Loading...</span>
+                </div>
+            </div>
+
+            <div class="video-player">
+                <video 
+                    id="videoPlayer" 
+                    controls 
+                    poster=""
+                    preload="metadata"
+                >
+                    <source id="videoSource" src="" type="application/x-mpegURL">
+                    Your browser does not support the video tag.
+                </video>
+            </div>
+
+            <div class="action-buttons">
+                <button class="download-btn" onclick="downloadVideo()">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 10 12 15 17 10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    Download Video
+                </button>
+                <button class="copy-btn" onclick="copyStreamUrl()">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                    </svg>
+                    Copy Stream URL
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+    <script src="script-production.js"></script>
+</body>
+</html>
