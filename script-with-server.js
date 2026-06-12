@@ -64,11 +64,11 @@ async function fetchVideo() {
         
         console.log('API Response:', data);
 
-        if (!data.success || !data.data || data.data.length === 0) {
+        if (!data.success || !data.data || !data.data.response || data.data.response.length === 0) {
             throw new Error('No video data found. The URL might be invalid or the file is not accessible.');
         }
 
-        currentVideoData = data.data[0];
+        currentVideoData = data.data.response[0];
         
         console.log('Video Data:', currentVideoData);
         
@@ -97,8 +97,8 @@ function displayVideo(data) {
     videoPlayer.poster = posterUrl;
     shareUrl.href = data.share_url;
 
-    // Check for stream URL - priority order
-    const streamUrl = data.stream_final_url || data.new_stream_url || data.stream_url;
+    // Check for stream URL - use fast_stream_url from new API
+    const streamUrl = data.fast_stream_url || data.stream_final_url || data.new_stream_url || data.stream_url;
     
     if (streamUrl && streamUrl.trim() !== '') {
         // Use proxy for video stream if on localhost
@@ -239,8 +239,8 @@ function downloadVideo() {
         return;
     }
 
-    // Check for download URL
-    const downloadUrl = currentVideoData.download_url;
+    // Try different download URL fields (new API uses fast_stream_url for downloads too)
+    const downloadUrl = currentVideoData.download_url || currentVideoData.fast_stream_url;
     
     if (!downloadUrl || downloadUrl.trim() === '') {
         showError('No download URL available for this video');
@@ -252,17 +252,12 @@ function downloadVideo() {
     link.href = downloadUrl;
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
+    link.download = currentVideoData.file_name || 'video.mp4';
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
 
-    // Show notification with file type info
-    const extension = currentVideoData.extension || '';
-    if (extension === '.zip') {
-        showNotification('Download started! Note: This is a ZIP file, you may need to extract it.');
-    } else {
-        showNotification('Download started!');
-    }
+    showNotification('Download started! Opening in new tab...');
 }
 
 // Copy stream URL to clipboard
@@ -272,8 +267,9 @@ async function copyStreamUrl() {
         return;
     }
 
-    // Check for stream URL - priority order
-    const streamUrl = currentVideoData.stream_final_url || 
+    // Check for stream URL - priority order (new API structure)
+    const streamUrl = currentVideoData.fast_stream_url || 
+                     currentVideoData.stream_final_url || 
                      currentVideoData.new_stream_url || 
                      currentVideoData.stream_url;
     
